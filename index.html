@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STET — Free Online Text Tools (Word Counter, Case Converter & More)</title>
+<meta name="description" content="Free, fast text tools with no sign-up: word counter, case converter, find & replace, duplicate line remover, line sorter, text reverser and lorem ipsum generator. Everything runs in your browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cover: #26392F;
+    --cover-fleck: #3F5B4C;
+    --page: #FBF8F2;
+    --page-dim: #F3EEE3;
+    --line: #B9CFE0;
+    --ink: #201D1A;
+    --ink-soft: #4B463F;
+    --pencil: #B7332A;
+    --pencil-dark: #8F2620;
+    --margin: #E4DAC6;
+    --margin-line: #cbbfa4;
+
+    --display: 'Special Elite', 'Courier New', monospace;
+    --body: 'Source Serif 4', Georgia, serif;
+    --mono: 'IBM Plex Mono', 'Courier New', monospace;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}
+  }
+
+  body{
+    margin:0;
+    background:var(--page);
+    color:var(--ink);
+    font-family:var(--body);
+    font-size:17px;
+    line-height:1.55;
+  }
+
+  a{color:inherit;}
+
+  /* ---------- Notebook cover strip along the top ---------- */
+  .cover-band{
+    height:14px;
+    background:
+      repeating-linear-gradient(100deg,
+        var(--cover) 0px, var(--cover) 3px,
+        var(--cover-fleck) 3px, var(--cover-fleck) 5px,
+        var(--cover) 5px, var(--cover) 9px);
+    border-bottom:2px solid var(--cover);
+  }
+
+  /* ---------- Nav ---------- */
+  header.site{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:20px 28px;
+    max-width:1100px;
+    margin:0 auto;
+  }
+  .brand{
+    font-family:var(--display);
+    font-size:22px;
+    letter-spacing:1px;
+    display:flex;
+    align-items:baseline;
+    gap:8px;
+  }
+  .brand .mark{color:var(--pencil);}
+  nav.tools-nav{
+    display:flex;
+    gap:18px;
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+  }
+  nav.tools-nav a{
+    text-decoration:none;
+    color:var(--ink-soft);
+    border-bottom:1px dashed transparent;
+    padding-bottom:2px;
+  }
+  nav.tools-nav a:hover, nav.tools-nav a:focus-visible{
+    color:var(--pencil);
+    border-bottom-color:var(--pencil);
+  }
+  @media (max-width:760px){
+    nav.tools-nav{display:none;}
+  }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    max-width:1100px;
+    margin:20px auto 60px;
+    padding:0 28px;
+    display:grid;
+    grid-template-columns:1.15fr 0.85fr;
+    gap:48px;
+    align-items:center;
+  }
+  @media (max-width:860px){
+    .hero{grid-template-columns:1fr; gap:32px;}
+  }
+
+  .hero-copy h1{
+    font-family:var(--display);
+    font-size:clamp(34px, 5vw, 54px);
+    line-height:1.08;
+    margin:0 0 18px;
+    letter-spacing:.5px;
+  }
+  .hero-copy h1 em{
+    font-style:normal;
+    box-shadow: inset 0 -0.32em 0 rgba(183,51,42,0.28);
+  }
+  .hero-copy p{
+    font-size:18px;
+    color:var(--ink-soft);
+    max-width:46ch;
+    margin:0 0 26px;
+  }
+  .hero-actions{
+    display:flex;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+  .btn{
+    font-family:var(--mono);
+    font-size:13px;
+    letter-spacing:.03em;
+    text-transform:uppercase;
+    text-decoration:none;
+    padding:12px 20px;
+    border-radius:2px;
+    border:1.5px solid var(--ink);
+    background:transparent;
+    color:var(--ink);
+    cursor:pointer;
+    transition:transform .12s ease, background .12s ease, color .12s ease;
+  }
+  .btn:hover{transform:translateY(-1px);}
+  .btn.primary{
+    background:var(--pencil);
+    border-color:var(--pencil);
+    color:var(--page);
+  }
+  .btn.primary:hover{background:var(--pencil-dark); border-color:var(--pencil-dark);}
+  .btn.small{padding:8px 14px; font-size:11px;}
+  .btn:focus-visible, a:focus-visible, textarea:focus-visible, select:focus-visible, input:focus-visible{
+    outline:2px solid var(--pencil);
+    outline-offset:2px;
+  }
+
+  /* ---------- Hero manuscript mock ---------- */
+  .manuscript{
+    position:relative;
+    background:var(--page);
+    border:1px solid var(--margin-line);
+    box-shadow:0 18px 40px -18px rgba(38,57,47,0.35), 0 2px 0 var(--margin-line);
+    padding:26px 24px 26px 54px;
+    transform:rotate(1.3deg);
+    font-family:var(--mono);
+    font-size:13.5px;
+    color:var(--ink-soft);
+    line-height:1.9;
+  }
+  .manuscript::before{
+    content:"";
+    position:absolute;
+    left:34px; top:0; bottom:0;
+    width:1px;
+    background:var(--pencil);
+    opacity:.5;
+  }
+  .manuscript .redline{
+    color:var(--pencil);
+    font-weight:600;
+  }
+  .manuscript .circle{
+    display:inline-block;
+    border:1.5px solid var(--pencil);
+    border-radius:50%;
+    padding:0 6px;
+    color:var(--pencil);
+  }
+  .manuscript .strike{
+    text-decoration:line-through;
+    text-decoration-color:var(--pencil);
+    opacity:.6;
+  }
+  .manuscript .margin-note{
+    position:absolute;
+    right:-14px;
+    top:14px;
+    background:var(--page);
+    border:1px solid var(--pencil);
+    color:var(--pencil);
+    font-size:11px;
+    padding:3px 8px;
+    transform:rotate(-3deg);
+  }
+
+  /* ---------- Section shell ---------- */
+  main{max-width:1100px; margin:0 auto; padding:0 28px 100px;}
+
+  .section-intro{
+    display:flex;
+    align-items:baseline;
+    gap:14px;
+    margin:56px 0 22px;
+    border-bottom:1px solid var(--margin-line);
+    padding-bottom:14px;
+  }
+  .section-intro h2{
+    font-family:var(--display);
+    font-size:26px;
+    margin:0;
+    letter-spacing:.3px;
+  }
+  .section-intro p{
+    margin:0;
+    color:var(--ink-soft);
+    font-size:14.5px;
+  }
+
+  /* ---------- Tool card ---------- */
+  .tool-grid{
+    display:grid;
+    grid-template-columns:repeat(2, 1fr);
+    gap:22px;
+  }
+  @media (max-width:820px){
+    .tool-grid{grid-template-columns:1fr;}
+  }
+
+  .card{
+    background:var(--page);
+    border:1px solid var(--margin-line);
+    position:relative;
+    padding:22px 22px 20px;
+  }
+  .card::before{
+    /* torn/tab edge feel */
+    content:"";
+    position:absolute;
+    top:-1px; left:22px;
+    width:46px; height:8px;
+    background:var(--margin);
+    border:1px solid var(--margin-line);
+    border-top:none;
+  }
+  .card-head{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:6px;
+  }
+  .glyph{
+    font-family:var(--mono);
+    font-size:13px;
+    color:var(--pencil);
+    border:1px solid var(--pencil);
+    border-radius:50%;
+    width:26px; height:26px;
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .card h3{
+    font-family:var(--display);
+    font-size:17px;
+    margin:0;
+    font-weight:normal;
+  }
+  .card .tool-desc{
+    margin:0 0 14px;
+    font-size:13.5px;
+    color:var(--ink-soft);
+  }
+
+  textarea{
+    width:100%;
+    min-height:120px;
+    resize:vertical;
+    font-family:var(--mono);
+    font-size:13.5px;
+    line-height:1.6;
+    padding:12px;
+    border:1px solid var(--margin-line);
+    background:
+      repeating-linear-gradient(var(--page), var(--page) 27px, var(--line) 28px);
+    color:var(--ink);
+  }
+  textarea::placeholder{color:#9a9184;}
+
+  .row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:10px;
+    align-items:center;
+  }
+  select, input[type="text"], input[type="number"]{
+    font-family:var(--mono);
+    font-size:12.5px;
+    padding:8px 10px;
+    border:1px solid var(--margin-line);
+    background:var(--page);
+    color:var(--ink);
+  }
+  label.chk{
+    font-family:var(--mono);
+    font-size:11.5px;
+    color:var(--ink-soft);
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+
+  .stats{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(88px, 1fr));
+    gap:10px;
+    margin:14px 0;
+  }
+  .stat{
+    text-align:center;
+    border:1px solid var(--margin-line);
+    padding:10px 4px;
+  }
+  .stat .num{
+    font-family:var(--mono);
+    font-size:20px;
+    font-weight:600;
+    color:var(--pencil);
+    display:block;
+  }
+  .stat .lbl{
+    font-family:var(--mono);
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    color:var(--ink-soft);
+  }
+
+  .limits{margin-top:6px;}
+  .limit-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--ink-soft);
+    margin-bottom:6px;
+  }
+  .limit-row .platform{width:96px; flex-shrink:0;}
+  .limit-track{
+    flex:1;
+    height:6px;
+    background:var(--page-dim);
+    border:1px solid var(--margin-line);
+    position:relative;
+  }
+  .limit-fill{
+    height:100%;
+    background:var(--cover);
+  }
+  .limit-fill.over{background:var(--pencil);}
+  .limit-count{width:70px; text-align:right; flex-shrink:0;}
+
+  .output{
+    margin-top:12px;
+  }
+  .output textarea{background:var(--page-dim);}
+  .copy-note{
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--cover);
+    margin-left:8px;
+    opacity:0;
+    transition:opacity .15s ease;
+  }
+  .copy-note.show{opacity:1;}
+
+  footer{
+    border-top:2px solid var(--cover);
+    padding:30px 28px 50px;
+    text-align:center;
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--ink-soft);
+  }
+  footer .stet{
+    display:inline-block;
+    margin-bottom:8px;
+    color:var(--pencil);
+    font-family:var(--display);
+    font-size:14px;
+  }
+</style>
+</head>
+<body>
+
+<div class="cover-band" aria-hidden="true"></div>
+
+<header class="site">
+  <div class="brand"><span class="mark">‸</span>STET</div>
+  <nav class="tools-nav" aria-label="Tool shortcuts">
+    <a href="#counter">Counter</a>
+    <a href="#case">Case</a>
+    <a href="#replace">Replace</a>
+    <a href="#dedupe">Dedupe</a>
+    <a href="#clean">Clean</a>
+    <a href="#sort">Sort</a>
+    <a href="#reverse">Reverse</a>
+    <a href="#lorem">Lorem</a>
+  </nav>
+</header>
+
+<div class="hero">
+  <div class="hero-copy">
+    <h1>Fix your text<br>without <em>fixing</em><br>a login screen.</h1>
+    <p>Eight small text tools — word counts, case fixes, cleanup, sorting — that run right in your browser. No account, no upload, nothing saved.</p>
+    <div class="hero-actions">
+      <a class="btn primary" href="#counter">Start counting →</a>
+      <a class="btn" href="#lorem">Need placeholder text?</a>
+    </div>
+  </div>
+  <div class="manuscript" aria-hidden="true">
+    the quick brown fox <span class="strike">jumped</span> <span class="redline">leapt</span> over the lazy dog.<br><br>
+    word count: <span class="circle">9</span><br>
+    characters: <span class="circle">42</span><br>
+    reading time: <span class="circle">&lt;1 min</span>
+    <div class="margin-note">stet</div>
+  </div>
+</div>
+
+<main>
+
+  <!-- COUNTER -->
+  <section id="counter">
+    <div class="section-intro">
+      <h2>№ Word &amp; character counter</h2>
+      <p>Live counts, reading time, and social platform limits.</p>
+    </div>
+    <div class="card" style="max-width:100%;">
+      <textarea id="counterInput" placeholder="Paste or type your text here…" oninput="updateCounter()"></textarea>
+      <div class="stats">
+        <div class="stat"><span class="num" id="c-words">0</span><span class="lbl">Words</span></div>
+        <div class="stat"><span class="num" id="c-chars">0</span><span class="lbl">Characters</span></div>
+        <div class="stat"><span class="num" id="c-charsns">0</span><span class="lbl">No spaces</span></div>
+        <div class="stat"><span class="num" id="c-sentences">0</span><span class="lbl">Sentences</span></div>
+        <div class="stat"><span class="num" id="c-paras">0</span><span class="lbl">Paragraphs</span></div>
+        <div class="stat"><span class="num" id="c-time">0s</span><span class="lbl">Read time</span></div>
+      </div>
+      <div class="limits">
+        <div class="limit-row">
+          <span class="platform">X / Twitter</span>
+          <div class="limit-track"><div class="limit-fill" id="limit-x" style="width:0%"></div></div>
+          <span class="limit-count" id="limit-x-count">0 / 280</span>
+        </div>
+        <div class="limit-row">
+          <span class="platform">SMS</span>
+          <div class="limit-track"><div class="limit-fill" id="limit-sms" style="width:0%"></div></div>
+          <span class="limit-count" id="limit-sms-count">0 / 160</span>
+        </div>
+        <div class="limit-row">
+          <span class="platform">Meta title</span>
+          <div class="limit-track"><div class="limit-fill" id="limit-meta" style="width:0%"></div></div>
+          <span class="limit-count" id="limit-meta-count">0 / 60</span>
+        </div>
+        <div class="limit-row">
+          <span class="platform">Instagram cap.</span>
+          <div class="limit-track"><div class="limit-fill" id="limit-ig" style="width:0%"></div></div>
+          <span class="limit-count" id="limit-ig-count">0 / 2200</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CASE -->
+  <section id="case">
+    <div class="section-intro">
+      <h2>≡ Case converter</h2>
+      <p>Switch between upper, lower, title and sentence case.</p>
+    </div>
+    <div class="card" style="max-width:100%;">
+      <textarea id="caseInput" placeholder="Type or paste text to convert…"></textarea>
+      <div class="row">
+        <button class="btn small" onclick="applyCase('upper')">UPPERCASE</button>
+        <button class="btn small" onclick="applyCase('lower')">lowercase</button>
+        <button class="btn small" onclick="applyCase('title')">Title Case</button>
+        <button class="btn small" onclick="applyCase('sentence')">Sentence case</button>
+        <button class="btn small" onclick="applyCase('alt')">aLtErNaTiNg</button>
+      </div>
+      <div class="output">
+        <textarea id="caseOutput" readonly placeholder="Result appears here…"></textarea>
+        <button class="btn small" onclick="copyOut('caseOutput','caseCopyNote')">Copy</button>
+        <span class="copy-note" id="caseCopyNote">Copied ✓</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- FIND & REPLACE -->
+  <section id="replace">
+    <div class="section-intro">
+      <h2>¶ Find &amp; replace</h2>
+      <p>Swap every instance of one string for another.</p>
+    </div>
+    <div class="card" style="max-width:100%;">
+      <textarea id="replaceInput" placeholder="Paste your text here…"></textarea>
+      <div class="row">
+        <input type="text" id="findText" placeholder="Find…">
+        <input type="text" id="replaceText" placeholder="Replace with…">
+        <label class="chk"><input type="checkbox" id="caseSensitive"> Case sensitive</label>
+        <button class="btn small" onclick="doReplace()">Replace all</button>
+      </div>
+      <div class="output">
+        <textarea id="replaceOutput" readonly placeholder="Result appears here…"></textarea>
+        <button class="btn small" onclick="copyOut('replaceOutput','replaceCopyNote')">Copy</button>
+        <span class="copy-note" id="replaceCopyNote">Copied ✓</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEDUPE -->
+  <section id="dedupe">
+    <div class="section-intro">
+      <h2><span style="text-decoration:line-through;">≡≡</span> Remove duplicate lines</h2>
+      <p>Keep the first occurrence of each line, drop the rest.</p>
+    </div>
+    <div class="card" style="max-width:100%;">
+      <textarea id="dedupeInput" placeholder="One item per line…"></textarea>
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="dedupeCaseInsensitive"> Ignore case</label>
+        <label class="chk"><input type="checkbox" id="dedupeTrim" checked> Trim whitespace</label>
+        <button class="btn small" onclick="doDedupe()">Remove duplicates</button>
+        <span class="copy-note show" id="dedupeStat" style="color:var(--ink-soft);"></span>
+      </div>
+      <div class="output">
+        <textarea id="dedupeOutput" readonly placeholder="Result appears here…"></textarea>
+        <button class="btn small" onclick="copyOut('dedupeOutput','dedupeCopyNote')">Copy</button>
+        <span class="copy-note" id="dedupeCopyNote">Copied ✓</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLEAN -->
+  <section id="clean">
+    <div class="section-intro">
+      <h2>⌫ Clean whitespace</h2>
+      <p>Strip extra spaces, tabs, and blank lines.</p>
+    </div>
+    <div class="card" style="max-width:100%;">
+      <textarea id="cleanInput" placeholder="Paste messy text here…"></textarea>
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="cleanBlankLines" checked> Remove blank lines</label>
+        <label class="chk"><input type="checkbox" id="cleanTrimLines" checked> Trim line edges</label>
+        <button class="btn small" onclick="doClean()">Clean it up</button>
+      </div>
+      <div class="output">
+        <textarea id="cleanOutput" readonly placeholder="Result appears here…"></textarea>
+        <button class="btn small" onclick="copyOut('cleanOutput','cleanCopyNote')">Copy</button>
+        <span class="copy-note" id="cleanCopyNote">Copied ✓</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SORT -->
+  <section id="sort">
+    <div class="section-intro">
+      <h2>↕ Sort lines</h2>
+      <p>Alphabetise, reverse-alphabetise, or shuffle line order.</p>
+    </div>
+    <div class="card" style="max-width:100%;">
+      <textarea id="sortInput" placeholder="One item per line…"></textarea>
+      <div class="row">
+        <button class="btn small" onclick="doSort('az')">A → Z</button>
+        <button class="btn small" onclick="doSort('za')">Z → A</button>
+        <button class="btn small" onclick="doSort('shuffle')">Shuffle</button>
+        <label class="chk"><input type="checkbox" id="sortDedupe"> Also remove duplicates</label>
+      </div>
+      <div class="output">
+        <textarea id="sortOutput" readonly placeholder="Result appears here…"></textarea>
+        <button class="btn small" onclick="copyOut('sortOutput','sortCopyNote')">Copy</button>
+        <span class="copy-note" id="sortCopyNote">Copied ✓</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- REVERSE -->
+  <section id="reverse">
+    <div class="section-intro">
+      <h2>↺ Text reverser</h2>
+      <p>Flip character order or word order.</p>
+    </div>
+    <div class="card" style="max-width:100%;">
+      <textarea id="reverseInput" placeholder="Type or paste text…"></textarea>
+      <div class="row">
+        <button class="btn small" onclick="doReverse('chars')">Reverse characters</button>
+        <button class="btn small" onclick="doReverse('words')">Reverse word order</button>
+      </div>
+      <div class="output">
+        <textarea id="reverseOutput" readonly placeholder="Result appears here…"></textarea>
+        <button class="btn small" onclick="copyOut('reverseOutput','reverseCopyNote')">Copy</button>
+        <span class="copy-note" id="reverseCopyNote">Copied ✓</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOREM -->
+  <section id="lorem">
+    <div class="section-intro">
+      <h2>Lorem placeholder text</h2>
+      <p>Generate filler paragraphs for mockups and layouts.</p>
+    </div>
+    <div class="card" style="max-width:100%;">
+      <div class="row">
+        <input type="number" id="loremCount" value="3" min="1" max="20" style="width:70px;">
+        <span class="chk" style="font-family:var(--mono); font-size:11.5px; color:var(--ink-soft);">paragraphs</span>
+        <button class="btn small" onclick="doLorem()">Generate</button>
+      </div>
+      <div class="output">
+        <textarea id="loremOutput" readonly placeholder="Generated text appears here…" style="min-height:180px;"></textarea>
+        <button class="btn small" onclick="copyOut('loremOutput','loremCopyNote')">Copy</button>
+        <span class="copy-note" id="loremCopyNote">Copied ✓</span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="stet">‸ STET</div>
+  <div>Runs entirely in your browser. Nothing you type is uploaded or stored.</div>
+</footer>
+
+<script>
+  // ---------- Counter ----------
+  function updateCounter(){
+    const text = document.getElementById('counterInput').value;
+    const trimmed = text.trim();
+    const words = trimmed.length ? trimmed.split(/\s+/).length : 0;
+    const chars = text.length;
+    const charsNoSpace = text.replace(/\s/g,'').length;
+    const sentences = trimmed.length ? (trimmed.match(/[.!?]+(\s|$)/g) || []).length || (trimmed ? 1 : 0) : 0;
+    const paras = trimmed.length ? trimmed.split(/\n\s*\n/).filter(p => p.trim().length).length : 0;
+    const readMins = words / 200;
+    const readLabel = words === 0 ? '0s' : readMins < 1 ? Math.max(1, Math.round(readMins*60)) + 's' : Math.round(readMins) + ' min';
+
+    document.getElementById('c-words').textContent = words;
+    document.getElementById('c-chars').textContent = chars;
+    document.getElementById('c-charsns').textContent = charsNoSpace;
+    document.getElementById('c-sentences').textContent = sentences;
+    document.getElementById('c-paras').textContent = paras;
+    document.getElementById('c-time').textContent = readLabel;
+
+    setLimit('x', chars, 280);
+    setLimit('sms', chars, 160);
+    setLimit('meta', chars, 60);
+    setLimit('ig', chars, 2200);
+  }
+  function setLimit(id, count, max){
+    const pct = Math.min(100, (count/max)*100);
+    const fill = document.getElementById('limit-'+id);
+    fill.style.width = pct + '%';
+    fill.classList.toggle('over', count > max);
+    document.getElementById('limit-'+id+'-count').textContent = count + ' / ' + max;
+  }
+
+  // ---------- Case converter ----------
+  function applyCase(mode){
+    const input = document.getElementById('caseInput').value;
+    let out = '';
+    if(mode === 'upper') out = input.toUpperCase();
+    else if(mode === 'lower') out = input.toLowerCase();
+    else if(mode === 'title') out = input.replace(/\w\S*/g, w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
+    else if(mode === 'sentence') out = input.toLowerCase().replace(/(^\s*\w|[.!?]\s*\w)/g, c => c.toUpperCase());
+    else if(mode === 'alt') out = input.split('').map((c,i) => i % 2 === 0 ? c.toLowerCase() : c.toUpperCase()).join('');
+    document.getElementById('caseOutput').value = out;
+  }
+
+  // ---------- Find & replace ----------
+  function doReplace(){
+    const input = document.getElementById('replaceInput').value;
+    const find = document.getElementById('findText').value;
+    const replace = document.getElementById('replaceText').value;
+    const caseSensitive = document.getElementById('caseSensitive').checked;
+    if(!find){ document.getElementById('replaceOutput').value = input; return; }
+    const escaped = find.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp(escaped, caseSensitive ? 'g' : 'gi');
+    document.getElementById('replaceOutput').value = input.replace(re, replace);
+  }
+
+  // ---------- Dedupe ----------
+  function doDedupe(){
+    const input = document.getElementById('dedupeInput').value;
+    const ignoreCase = document.getElementById('dedupeCaseInsensitive').checked;
+    const trim = document.getElementById('dedupeTrim').checked;
+    const lines = input.split('\n');
+    const seen = new Set();
+    const out = [];
+    let removed = 0;
+    for(let line of lines){
+      let key = trim ? line.trim() : line;
+      if(ignoreCase) key = key.toLowerCase();
+      if(seen.has(key)){ removed++; continue; }
+      seen.add(key);
+      out.push(line);
+    }
+    document.getElementById('dedupeOutput').value = out.join('\n');
+    document.getElementById('dedupeStat').textContent = removed + ' duplicate line' + (removed===1?'':'s') + ' removed';
+  }
+
+  // ---------- Clean whitespace ----------
+  function doClean(){
+    const input = document.getElementById('cleanInput').value;
+    const removeBlank = document.getElementById('cleanBlankLines').checked;
+    const trimLines = document.getElementById('cleanTrimLines').checked;
+    let lines = input.split('\n').map(l => l.replace(/[ \t]+/g,' '));
+    if(trimLines) lines = lines.map(l => l.trim());
+    if(removeBlank) lines = lines.filter(l => l.trim().length);
+    document.getElementById('cleanOutput').value = lines.join('\n');
+  }
+
+  // ---------- Sort ----------
+  function doSort(mode){
+    const input = document.getElementById('sortInput').value;
+    const dedupe = document.getElementById('sortDedupe').checked;
+    let lines = input.split('\n');
+    if(dedupe) lines = [...new Set(lines)];
+    if(mode === 'az') lines.sort((a,b) => a.localeCompare(b));
+    else if(mode === 'za') lines.sort((a,b) => b.localeCompare(a));
+    else if(mode === 'shuffle'){
+      for(let i = lines.length - 1; i > 0; i--){
+        const j = Math.floor(Math.random() * (i+1));
+        [lines[i], lines[j]] = [lines[j], lines[i]];
+      }
+    }
+    document.getElementById('sortOutput').value = lines.join('\n');
+  }
+
+  // ---------- Reverse ----------
+  function doReverse(mode){
+    const input = document.getElementById('reverseInput').value;
+    let out;
+    if(mode === 'chars') out = input.split('').reverse().join('');
+    else out = input.split(/\s+/).reverse().join(' ');
+    document.getElementById('reverseOutput').value = out;
+  }
+
+  // ---------- Lorem ----------
+  const LOREM_WORDS = "lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua enim ad minim veniam quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat duis aute irure dolor in reprehenderit voluptate velit esse cillum eu fugiat nulla pariatur excepteur sint occaecat cupidatat non proident sunt culpa qui officia deserunt mollit anim id est laborum".split(' ');
+  function loremSentence(){
+    const len = 6 + Math.floor(Math.random()*10);
+    let words = [];
+    for(let i=0;i<len;i++) words.push(LOREM_WORDS[Math.floor(Math.random()*LOREM_WORDS.length)]);
+    words[0] = words[0].charAt(0).toUpperCase() + words[0].slice(1);
+    return words.join(' ') + '.';
+  }
+  function doLorem(){
+    const count = Math.max(1, Math.min(20, parseInt(document.getElementById('loremCount').value) || 1));
+    const paras = [];
+    for(let p=0;p<count;p++){
+      const sentCount = 3 + Math.floor(Math.random()*3);
+      let sentences = [];
+      for(let s=0;s<sentCount;s++) sentences.push(loremSentence());
+      paras.push(sentences.join(' '));
+    }
+    document.getElementById('loremOutput').value = paras.join('\n\n');
+  }
+
+  // ---------- Copy helper ----------
+  function copyOut(id, noteId){
+    const el = document.getElementById(id);
+    if(!el.value) return;
+    navigator.clipboard.writeText(el.value).then(() => {
+      const note = document.getElementById(noteId);
+      note.classList.add('show');
+      setTimeout(() => note.classList.remove('show'), 1400);
+    });
+  }
+</script>
+
+</body>
+</html>
